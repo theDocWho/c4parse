@@ -50,6 +50,10 @@ c4parse foo.txt -f mermaid          # force a parser
 
 Then paste `review.md` into your LLM assistant.
 
+**Using GitHub Copilot?** See [GUIDE.md](GUIDE.md) for step-by-step setup
+(terminal/task workflow + a local MCP server Copilot agent mode can call) that
+keeps the image on your machine and only feeds text to the model.
+
 ## Two paths, very different reliability
 
 | Path | Inputs | Reliability |

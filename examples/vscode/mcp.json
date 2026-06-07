@@ -1,0 +1,11 @@
+{
+  "//": "Copy to your workspace as .vscode/mcp.json (VS Code Copilot agent mode).",
+  "//edit": "Replace ABSOLUTE_PATH_TO with where you copied the c4parse skill.",
+  "servers": {
+    "c4parse": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["ABSOLUTE_PATH_TO/c4parse/skill/scripts/mcp_server.py"]
+    }
+  }
+}

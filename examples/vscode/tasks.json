@@ -1,0 +1,26 @@
+{
+  "//": "Copy to your workspace as .vscode/tasks.json. Run via Terminal > Run Task… > 'c4parse: convert diagram'. Prompts for the diagram file, writes review.md.",
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "c4parse: convert diagram",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        "ABSOLUTE_PATH_TO/c4parse/skill/scripts/run.py",
+        "${input:diagramFile}",
+        "-o",
+        "${workspaceFolder}/review.md"
+      ],
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "diagramFile",
+      "type": "promptString",
+      "description": "Path to the architecture diagram (.drawio/.mmd/.puml/.dsl/.png)"
+    }
+  ]
+}
