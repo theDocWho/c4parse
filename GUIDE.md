@@ -40,6 +40,10 @@ optional PNG/JPG path needs extra packages from your internal mirror; see the
 Throughout, replace `ABSOLUTE_PATH_TO` with where the repo lives, e.g.
 `/Users/you/tools` or `C:\tools`.
 
+> **On Windows?** Commands below use `python3` (macOS/Linux). On Windows use the
+> `py` launcher and backslash paths instead — see
+> [Windows notes](#windows-notes) for the exact equivalents.
+
 ---
 
 ## Option A — Terminal / VS Code Task (works everywhere, no extension)
@@ -146,6 +150,81 @@ review the open file. You can add an *External Tool*
 (Settings → Tools → External Tools) that runs
 `python3 .../skill/scripts/run.py $FilePath$ -o $ProjectFileDir$/review.md` to
 make it one click.
+
+---
+
+## Windows notes
+
+Office machines are often Windows, where a few things differ. Use the **`py`
+launcher** instead of `python3`, and Windows-style paths.
+
+Verify Python first (PowerShell or Command Prompt):
+
+```powershell
+py --version       # should print 3.10+   (if 'py' is missing, try: python --version)
+```
+
+### Option A on Windows
+
+Run the converter (PowerShell or `cmd`):
+
+```powershell
+py C:\tools\c4parse\skill\scripts\run.py C:\path\to\diagram.drawio -o review.md
+```
+
+Then in Copilot Chat: `#file:review.md  Perform the security review at the bottom.`
+
+### Option B on Windows — MCP config
+
+In `.vscode/mcp.json`, set the command to `py` and **use forward slashes** (JSON
+treats `\` as an escape, so backslashes must be doubled — forward slashes are
+simpler and work fine on Windows):
+
+```json
+{
+  "servers": {
+    "c4parse": {
+      "type": "stdio",
+      "command": "py",
+      "args": ["C:/tools/c4parse/skill/scripts/mcp_server.py"]
+    }
+  }
+}
+```
+
+The `tasks.json` example takes the same change: `"command": "py"` and a
+forward-slash path to `run.py`.
+
+### Verify the MCP server (PowerShell)
+
+The `printf` smoke test is Unix-only. PowerShell equivalent:
+
+```powershell
+@(
+ '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{}}}'
+ '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+) | py C:\tools\c4parse\skill\scripts\mcp_server.py
+```
+
+You should see an `initialize` result and a `tools/list` containing
+`convert_diagram`.
+
+### Optional image deps on Windows (internal mirror)
+
+The `install_image_deps.sh` shell script won't run in PowerShell — install
+directly instead:
+
+```powershell
+$env:C4PARSE_INDEX_URL = "https://artifactory.mycorp.com/api/pypi/pypi/simple"
+py -m pip install --index-url $env:C4PARSE_INDEX_URL `
+  -r C:\tools\c4parse\skill\scripts\requirements-image.txt
+# self-signed TLS on the mirror? add:  --trusted-host artifactory.mycorp.com
+# fully air-gapped wheelhouse instead:  --no-index --find-links C:\path\to\wheels
+```
+
+The **Tesseract binary** on Windows comes from your internal software
+portal/MSI (not pip); after installing, ensure its folder is on `PATH` (or set
+`pytesseract.pytesseract.tesseract_cmd`). Verify: `tesseract --version`.
 
 ---
 
