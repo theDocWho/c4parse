@@ -1,0 +1,47 @@
+%% A Mermaid transcription of the "Gopher Holes Unlimited" AWS diagram,
+%% used as a worked example / test fixture for the source path.
+flowchart LR
+    forum[Garden Clubz Forum]
+    addgopher[Add New Gopher API]
+
+    subgraph GHU[Gopher Holes Unlimited]
+        postput[POST/PUT API Gateway]
+        search[SEARCH API Gateway]
+        writeLambda[Write Lambda]
+        validateLambda[Validate Lambda]
+        ddb[(DynamoDB Table)]
+        stream[DynamoDB Stream]
+        streamLambda[Stream Lambda]
+        sfn[Step Functions]
+        eb[EventBridge]
+        sns[SNS Topic]
+        searchLambda[Search Lambda]
+    end
+
+    subgraph NRR[National Rodent Registry]
+        elb[Elastic Load Balancer]
+        asg[Auto Scaling Group EC2]
+    end
+
+    zapier[Zapier]
+    varmint[Varmint Hunters Collective]
+    saps[Small Animal Preservation Society]
+
+    forum --> postput
+    addgopher --> postput
+    postput --> writeLambda
+    postput --> ddb
+    writeLambda --> validateLambda
+    search --> searchLambda
+    search --> sns
+    ddb --> stream
+    stream --> streamLambda
+    streamLambda --> sfn
+    sfn --> eb
+    sfn --> sns
+    sns --> elb
+    elb --> asg
+    eb -.-> zapier
+    sfn -.-> zapier
+    zapier -.-> varmint
+    zapier -.-> saps

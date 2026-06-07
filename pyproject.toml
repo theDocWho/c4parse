@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "c4parse"
+version = "0.1.0"
+description = "Convert C4 / cloud architecture diagrams into security-analysis text for LLM review — without sending the image."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "theDocWho" }]
+keywords = ["c4", "architecture", "diagram", "security", "threat-modeling",
+            "stride", "drawio", "mermaid", "plantuml", "structurizr"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Security",
+    "Topic :: Software Development :: Documentation",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# Raster-image extraction (OCR + contour detection). Also needs the
+# Tesseract binary: `brew install tesseract` / `apt-get install tesseract-ocr`.
+image = ["opencv-python>=4.8", "pytesseract>=0.3.10", "numpy>=1.24", "Pillow>=10"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+c4parse = "c4parse.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/theDocWho/c4parse"
+Issues = "https://github.com/theDocWho/c4parse/issues"
+
+[tool.setuptools.packages.find]
+include = ["c4parse*"]
