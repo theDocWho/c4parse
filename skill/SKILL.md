@@ -5,40 +5,52 @@ description: Convert a C4 / cloud architecture diagram (Mermaid, draw.io, PlantU
 
 # c4parse
 
-Turn an architecture diagram into a security-analysis text document.
+Turn an architecture diagram into a security-analysis text document. This skill
+is **self-contained**: all the Python it needs is vendored under `scripts/`.
 
 ## When to use
 - The user has an architecture/C4 diagram and wants a security (STRIDE) review.
-- The user needs the diagram as **text** (e.g. their LLM blocks image uploads).
+- The user needs the diagram as **text** (e.g. their assistant blocks image uploads).
 - The user wants services, flows, or trust boundaries extracted from a diagram.
 
-## How to run
+## How to run (no install needed for source formats)
 
-The skill shells out to the `c4parse` CLI. Ensure it is installed
-(`pip install -e .` from the c4parse repo, or `pip install c4parse`).
+The runner uses the vendored package next to it — **no `pip install`**. Source
+formats need only the Python standard library, so this works in a locked-down
+office environment with zero package downloads:
 
 ```bash
-c4parse <diagram-file> -o review.md
+python3 <skill-dir>/scripts/run.py <diagram-file> -o review.md
 ```
 
-- Source formats are reliable: `.mmd .mermaid .drawio .xml .puml .plantuml .dsl`
-- Raster images are best-effort and need `pip install "c4parse[image]"` plus the
-  Tesseract binary: `.png .jpg .jpeg .bmp .tif .gif`
-- Force a parser with `-f {mermaid,drawio,plantuml,structurizr,image}` if
-  auto-detection fails.
+- **Reliable, zero-dependency source formats:**
+  `.mmd .mermaid .drawio .xml .puml .plantuml .iuml .dsl`
+- **Force a parser** if auto-detect fails:
+  `-f {mermaid,drawio,plantuml,structurizr,image}`
+
+## Raster images (.png/.jpg) — optional, needs setup
+Image extraction is best-effort (arrow direction is guessed) and needs extra
+packages **from the org's internal mirror**, plus the Tesseract binary:
+
+```bash
+export C4PARSE_INDEX_URL="https://<internal-pypi-mirror>/simple"
+<skill-dir>/scripts/install_image_deps.sh
+```
+See `scripts/requirements-image.txt` and the README "Office / air-gapped setup"
+section for air-gapped (wheelhouse) and pip.conf options.
 
 ## Steps
-1. Identify the diagram file the user is pointing at.
+1. Identify the diagram file the user points at.
 2. **Prefer a source format.** If the user only has a PNG/JPG, tell them the
-   output is best-effort (arrow direction is guessed) and ask whether a source
-   export (draw.io/Lucidchart XML) exists.
-3. Run `c4parse <file> -o review.md`.
-4. Show the user `review.md`. The bottom of the file contains a STRIDE prompt;
-   either run the analysis yourself or hand the file to their LLM.
-5. If most nodes come out zone `unknown`, suggest editing `c4parse/zones.py` to
-   add their org's naming conventions, then re-run.
+   output is best-effort and ask whether a source export (draw.io/Lucidchart
+   XML) exists — it makes the result trustworthy and needs no installs.
+3. Run `python3 scripts/run.py <file> -o review.md`.
+4. Show the user `review.md`. The bottom contains a STRIDE prompt; either run
+   the analysis yourself or hand the file to their LLM.
+5. If most nodes come out zone `unknown`, edit `scripts/c4parse/zones.py` to add
+   the org's naming conventions, then re-run.
 
 ## Output
-A markdown document with: nodes grouped by trust zone, declared trust
-boundaries, directional flows (sync/async) with trust-boundary crossings
-flagged, a crossings summary, and a STRIDE analysis prompt.
+Markdown with: nodes grouped by trust zone, declared trust boundaries,
+directional flows (sync/async) with trust-boundary crossings flagged, a
+crossings summary, and a STRIDE analysis prompt.

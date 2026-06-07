@@ -1,0 +1,19 @@
+# Optional dependencies for the RASTER IMAGE path only.
+# The source-format path (Mermaid/draw.io/PlantUML/Structurizr) needs NONE of
+# these — it is pure Python standard library.
+#
+# Install these from your organisation's internal PyPI mirror, never public
+# PyPI — see install_image_deps.sh. Pins are conservative; adjust to whatever
+# versions your internal mirror actually serves.
+#
+# NOTE: opencv-python-headless (not opencv-python) — it avoids GUI system
+# libraries, which matters on servers / minimal corporate images.
+opencv-python-headless>=4.8,<5
+numpy>=1.24,<3
+pytesseract>=0.3.10,<0.4
+Pillow>=10,<12
+
+# Also required (NOT a pip package): the Tesseract OCR *binary*.
+#   - Get it from your internal OS package mirror (yum/apt) or ask IT to
+#     pre-install it. It is not available via pip.
+#   - Verify with:  tesseract --version

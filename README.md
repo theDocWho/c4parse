@@ -79,11 +79,55 @@ Add your org's internal service-name patterns there (e.g. map your private-cloud
 hostnames to `internal-private-cloud`) so crossings are detected accurately. If
 most nodes come out `unknown`, that file is what to edit.
 
-## As a Claude Code skill
+## As a self-contained Claude Code skill
 
-A thin wrapper lives in [`skill/SKILL.md`](skill/SKILL.md). Copy the `skill/`
-directory into `~/.claude/skills/c4parse/` to invoke it from Claude Code. (It
-shells out to the same CLI — it does **not** run inside Copilot/VS Code.)
+The [`skill/`](skill/) directory is **fully self-contained** — the package code
+is vendored under `skill/scripts/c4parse/`, so there is **nothing to `pip
+install`** for source-format diagrams. Copy the folder and it runs:
+
+```bash
+cp -r skill ~/.claude/skills/c4parse
+python3 ~/.claude/skills/c4parse/scripts/run.py diagram.drawio -o review.md
+```
+
+(It runs via plain `python3` — it does **not** run inside Copilot/VS Code.)
+After editing anything under `c4parse/`, re-vendor with `bash scripts/sync_skill.sh`.
+
+## Office / air-gapped setup
+
+**Source formats need zero third-party packages** — only the Python standard
+library. If your diagrams are draw.io/Mermaid/PlantUML/Structurizr (export them
+if they aren't), you need **no installs at all** and nothing is downloaded.
+
+The optional **raster-image** path needs `opencv-python-headless`, `numpy`,
+`pytesseract`, `Pillow`, plus the **Tesseract binary**. Install the Python deps
+from your **internal mirror**, never public PyPI:
+
+```bash
+# 1) point at your corporate PyPI mirror (Artifactory / Nexus / DevPI)
+export C4PARSE_INDEX_URL="https://artifactory.mycorp.com/api/pypi/pypi/simple"
+# optional, if the mirror uses self-signed TLS:
+export C4PARSE_TRUSTED_HOST="artifactory.mycorp.com"
+
+skill/scripts/install_image_deps.sh
+```
+
+Other situations:
+
+- **pip already configured** for your mirror (global `pip.conf` / `PIP_INDEX_URL`)?
+  Just run `python3 -m pip install -r skill/scripts/requirements-image.txt`.
+- **Fully air-gapped** (no mirror, only pre-downloaded wheels)? Point at a local
+  wheelhouse:
+  ```bash
+  export C4PARSE_FIND_LINKS=/path/to/wheels   # uses pip --no-index --find-links
+  skill/scripts/install_image_deps.sh
+  ```
+- **Tesseract binary** is an OS package, *not* pip — get it from your internal
+  yum/apt mirror or ask IT to pre-install it. Verify: `tesseract --version`.
+
+Adjust the version pins in
+[`skill/scripts/requirements-image.txt`](skill/scripts/requirements-image.txt)
+to whatever your mirror actually serves.
 
 ## Limitations
 
