@@ -11,8 +11,9 @@ into your assistant.
 
 ```
 diagram  ──►  c4parse  ──►  architecture.md  ──►  paste into your LLM
-(.mmd/.drawio/                (nodes + trust            (security review)
- .puml/.dsl/.png)              boundaries + flows)
+(.mmd/.drawio/.puml/          (nodes + trust            (security review)
+ .dsl/.vsdx/.svg/.png,        boundaries + flows)
+ or images inside .docx)
 ```
 
 > ⚠️ **Policy note.** If your org blocks images for **data-governance** reasons,
@@ -42,13 +43,20 @@ pip install -e ".[image,dev]"
 ## Usage
 
 ```bash
-c4parse diagram.mmd                 # print markdown to stdout
-c4parse system.drawio -o review.md  # write to a file
-c4parse arch.png -o review.md       # raster image (best-effort)
-c4parse foo.txt -f mermaid          # force a parser
+c4parse diagram.mmd                      # print markdown to stdout
+c4parse system.drawio -o review.md       # write to a file
+c4parse export.vsdx -o review.md         # Visio export (reliable)
+c4parse arch.png -o review.md            # raster image (best-effort)
+c4parse foo.txt -f mermaid               # force a parser
+
+# Combine several diagrams into one handover document:
+c4parse a.drawio b.vsdx c.svg -o handover.md --title "Payments handover"
+
+# Pull diagram images out of a Word doc and convert them:
+c4parse design.docx -o handover.md       # extracts word/media/* then converts
 ```
 
-Then paste `review.md` into your LLM assistant.
+Then paste `review.md` / `handover.md` into your LLM assistant.
 
 **Using GitHub Copilot?** See [GUIDE.md](GUIDE.md) for step-by-step setup
 (terminal/task workflow + a local MCP server Copilot agent mode can call) that
@@ -58,11 +66,24 @@ keeps the image on your machine and only feeds text to the model.
 
 | Path | Inputs | Reliability |
 |------|--------|-------------|
-| **Source** | Mermaid `.mmd`, draw.io `.drawio`/`.xml`, PlantUML/C4-PlantUML `.puml`, Structurizr `.dsl` | **High** — boxes, labels, and arrow direction are read directly from structured data (confidence 1.0). |
-| **Image** | `.png` `.jpg` `.bmp` `.tif` `.gif` | **Best-effort** — OCR + contour detection. Box text is decent; **arrow direction and connections are guesses** (confidence < 1.0) and the output is loudly flagged. Treat as a draft to correct. |
+| **Structured source** | Mermaid `.mmd`, draw.io `.drawio`/`.xml`, PlantUML/C4-PlantUML `.puml`, Structurizr `.dsl`, **Visio `.vsdx`** | **High** — boxes, labels, and arrow direction read directly from structured data, incl. explicit shape connections (confidence 1.0). |
+| **SVG** | `.svg` | **Medium** — text labels are real (no OCR), but arrows are inferred from line endpoints/markers (confidence < 1.0). |
+| **Image** | `.png` `.jpg` `.bmp` `.tif` `.gif`, images inside `.docx` | **Best-effort** — OCR + contour detection. Box text is decent; **arrow direction and connections are guesses** (confidence < 1.0) and the output is loudly flagged. Treat as a draft to correct. |
 
-**Get a source file whenever you can.** draw.io and Lucidchart both export XML
-trivially, and a flipped arrow changes the whole threat picture.
+**Get a structured export whenever you can.** A flipped arrow changes the whole
+threat picture. For **Lucidchart**, export to **Visio `.vsdx`** (or draw.io) — it
+carries real shape connections, so c4parse reads it reliably instead of guessing
+from a flattened screenshot.
+
+### Pulling diagrams out of Confluence / Word / Lucidchart
+
+A diagram *embedded* in a Confluence page or `.docx` is usually a flattened
+PNG/EMF snapshot — the least reliable input. `c4parse design.docx` will extract
+and convert those (image path), but if the diagram lives in **Lucidchart**, it is
+far better to authenticate, **export the original to `.vsdx`/`.drawio`**, and run
+c4parse on that. c4parse itself does **no network/auth** by design (keeps it
+air-gap-safe and secret-free) — pair it with your own fetch/auth step that hands
+it a file. See [GUIDE.md](GUIDE.md) for how this orchestrates with Copilot.
 
 ## What the output looks like
 

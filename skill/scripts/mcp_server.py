@@ -36,7 +36,7 @@ TOOLS = [
             "trust-boundary crossings, plus a STRIDE prompt) for security "
             "review. Reads the file locally; returns text only — no image is "
             "sent. Supports Mermaid, draw.io, PlantUML/C4-PlantUML, Structurizr "
-            "DSL (reliable) and PNG/JPG (best-effort)."
+            "DSL, Visio .vsdx (reliable), SVG and PNG/JPG (best-effort)."
         ),
         "inputSchema": {
             "type": "object",
@@ -49,7 +49,7 @@ TOOLS = [
                 "format": {
                     "type": "string",
                     "enum": ["auto", "mermaid", "drawio", "plantuml",
-                             "structurizr", "image"],
+                             "structurizr", "vsdx", "svg", "image"],
                     "description": "Optional parser override (default: auto).",
                 },
             },
